@@ -1,0 +1,23 @@
+Spring Security 기반 로그인 기능 구현
+
+1. 로그인 구조
+    1) Spring Security 기반 인증/인가 시스템
+    2) Form Login 기반 방식 (이메일/비밀번호)
+    3) BCrypt 비밀번호 암호화
+    1) Custom Handler 로그인 성공/실패 처리
+
+2. 단계별 구현
+    1) Member Entity - UserDetails 구현
+    2) MemberRepository - 이메일 조회 메서드 \
+
+    3) CustomUserDetailsService - DB 연동 인증
+        - Spring Security와 우리 DB를 연결하는 다리
+            - "이 사용자가 진짜 맞는지 확인 해줘"
+                - 어디서 확인 ? => 우리 DB에 있는 회원 정보
+        - loadUserByUsername()
+            - Spring Security가 로그인 시 자동으로 호출하는 서비스
+        - Spring Security 범용 보완 프레임 워크
+            - 우리 프로젝트 : Member 테이블 , MemberRepository
+            - 연결 다리 필요
+
+    4) 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+</head>
+<body>
+    <script>
+        /*
+           class는 함수의 한 유형 
+                - 속성 constructor()메서드 내부에 할당
+                - 클래스 이름의 대소문자를 확인함
+                    - 대문자로 
+        */
+       class Car {
+        constructor(name) {
+            this.brand = name;
+        }
+        present() {
+            return `I hava a` + this.brand;
+        }
+       }
+
+       const mycar = new Car("BmwM5");
+ //      document.write(mycar.brand)
+       document.write(mycar.present)
+    </script>
+</body>
+</html>

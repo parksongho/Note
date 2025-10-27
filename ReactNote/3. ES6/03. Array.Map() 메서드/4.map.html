@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        // 직원 정보를 담은 객체 배열
+        let employees = [
+            { id: 1, name: "Tommy", age: 23, city: "New York" },
+            { id: 2, name: "Mike", age: 27, city: "Detroit" },
+            { id: 3, name: "Lisa", age: 25, city: "Tokyo" },
+        ];
+
+        // 직원 이름만 추출
+        let names = employees.map(employee => employee.name);
+
+        // 결과 출력
+        document.write(names); // Tommy,Mike,Lisa
+    </script>
+</body>
+</html>

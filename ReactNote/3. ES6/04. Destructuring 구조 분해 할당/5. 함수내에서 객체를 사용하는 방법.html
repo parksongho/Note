@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+
+        const vehicle = {
+            brand : 'BMW',
+            model : "BMWM5",
+            type : 'Executive Sports Sedan',
+            year : '2025',
+            color : 'Frozen Deep Grey'
+        }
+
+        // 올바른 객체 전달
+        myVehicle(vehicle);
+
+        // 구조 분해 할당 사용
+        function myVehicle({type, color, brand, model}) {
+            console.log('type:', type);
+            console.log('color:', color);
+            console.log('brand:', brand);
+            console.log('model:', model);
+        }
+
+    </script>
+</body>
+</html>

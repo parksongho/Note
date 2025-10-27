@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        const myVehicle = {
+            brand: 'BMW',
+            model : "BMWM5",
+            color : 'Frozen Deep Grey'
+        }
+
+        const updateMyVehicle = {
+            type : 'Executive Sports Sedan',
+            year : 2025,
+            color :  'Frozen Deep Grey'
+        }
+
+        const myupdateMyVehicle = {...myVehicle, ...updateMyVehicle}
+
+        console.log(myupdateMyVehicle);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .box{
+            background: #f0f0f0;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+        .error {color: red;}
+        .success {color: green;}
+    </style>
+</head>
+<body>
+    <h1>일반함수 vs 화살표 함수 비교</h1>
+    <p>두 버튼을 클릭하고 차이를 확인하세요.</p>
+    <hr>
+
+    <button onclick="testNormal()">일반 함수 테스트</button>
+    <button onclick="testArrow()">화살표 함수 테스트</button>
+
+    <div id="result" class="box">
+        결과가 여기에 표시됩니다...
+    </div>
+
+    <script>
+        /*
+            일반 함수 = 공중 전화
+                       누가 걸든 상관없이 항상 "공중 전화"
+                    내번호(this)를 읽어버림!
+                    * this 결정 시점 : 만들때 결정
+                        setTimeout() 안에서 this = Widiw (전역)
+
+            
+            화살표 함수 = 내 휴대폰
+                         항상 내번호를 기억
+                         내번호(this)를 유지!
+                        * this 결정 시점 : 만들때 결정
+                          화살표 함수는 자신만의 this를 가지지 않고, 상위 스코프의 this를 사용
+                          setTimeout() 안에서 this = 상위객체
+        */
+
+        const myApp = {
+            appName: "나의앱",
+            version: "1.0",
+            
+            showInfoNormal: function() {
+                document.getElementById('result').innerHTML = "1초 기다려주세요...";
+
+                // 일반 함수 → this가 setTimeout 내부에서 window를 가리킴
+                setTimeout(function(){
+                    document.getElementById('result').innerHTML =
+                    `<span class="error">일반 함수: 앱이름: ${this.appName}, 버전: ${this.version}</span>`;
+                }, 1000);
+            },
+
+            showInfoArrow: function() {
+                document.getElementById('result').innerHTML = "1초 기다려주세요...";
+
+                // 화살표 함수 → this가 myApp 객체를 가리킴
+                setTimeout(() => {
+                    document.getElementById('result').innerHTML =
+                    `<span class="success">화살표 함수: 앱이름: ${this.appName}, 버전: ${this.version}</span>`;
+                }, 1000);
+            }
+        };
+
+        function testNormal() {
+            myApp.showInfoNormal();
+        }
+
+        function testArrow() {
+            myApp.showInfoArrow();
+        }
+    </script>
+</body>
+</html>

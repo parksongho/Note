@@ -1,0 +1,13 @@
+1. 작업 시작하기전  git pull 단계
+
+git pull
+
+2. 작업및 수정 후 지역저장소 add 하고 커밋하기
+
+git add . (.은 모든파일)
+
+git commit -m "메시지"
+
+3. git push 하기
+
+git push

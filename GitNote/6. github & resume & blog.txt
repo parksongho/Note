@@ -1,0 +1,6 @@
+1. HTML, CSS, 이미지 파일로 이력서 만들기
+    1) 사용할 파일 준비하기
+    2) local respositiry 생성하기
+    3) remote respositiry 푸시하기
+    4) 원격 저장소를 페이지로 전환하기
+        - settings - pages - 

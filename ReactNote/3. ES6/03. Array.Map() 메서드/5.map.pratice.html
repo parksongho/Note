@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="section">
+        <div id="evolution" class="result"></div>
+    </div>
+
+
+    <script>
+        const numbers = [10, 20, 30, 40, 50];
+
+
+        const step1 = numbers.map(function(n) {
+            return n / 2;
+        });
+
+        const step2 = numbers.map(function(n) {
+            return n / 2;
+        });
+
+        const step3 = numbers.map((n) => n/ 2);
+
+
+        document.getElementById('evolution').innerHTML = `
+            <strong>원본</strong>[${numbers}]<br><br>
+            <strong>1단계 (일반 함수)</strong>[${step1}]<br><br>
+            <strong>2단계 (화살표 함수)</strong>[${step2}]<br><br>
+            <strong>3단계 (간소화)</strong>[${step3}]<br><br>
+        `;
+
+        const prices = [15000, 32000, 8500, 45000, 12000];
+        const discountPrices = prices.map(price => price * 0.8);
+
+        document.getElementById('discount').innerHTML = `
+            <strong>원가:</strong> ${
+                prices.map(p => p.toLocaleString() + ' 원').join(', ')
+            }<br>
+            <strong>20% 할인가:</strong> ${
+                discountPrices.map(p => p.toLocaleString() + ' 원').join(', ')
+            }
+        `;
+
+    </script>
+</body>
+</html>

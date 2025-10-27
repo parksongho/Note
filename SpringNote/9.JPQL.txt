@@ -1,0 +1,7 @@
+1. JPQL (Java Persistence Query Language)
+    1) 자바 객체를 대상으로 하는 쿼리
+        - JPA가 SQL로 변환
+    2) Entity 기준
+    3) @Query 사용
+    4) 엔터티와 속성이름 이용
+    5) 대소문자 구분
