@@ -1,109 +1,25 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title th:text="|채팅방 - ${chatRoom.roomName}|">채팅방</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/chat-style.css}">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.0/sockjs.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <meta charset="UTF-8"/>
+  <title>마이페이지 - 내 정보 조회</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
 </head>
-<body>
-<div class="chat-wrapper">
-    <div class="chat-sidebar">
-        <h5 class="room-master-info">방장: <span th:text="${chatRoom.masterName}"></span></h5>
-        <h4 class="sidebar-title">참가자 (<span th:text="${participants.size()}">0</span>)</h4>
+<body class="container mt-5">
+  <h2>내 정보 조회</h2>
+  <table class="table table-bordered mt-3">
+    <tr><th style="width:30%">이름</th><td th:text="${user.name}">홍길동</td></tr>
+    <tr><th>이메일</th><td th:text="${user.email}">example@example.com</td></tr>
+    <tr><th>학번</th><td th:text="${user.studentId}">20123456</td></tr>
+    <tr><th>생년월일</th><td th:text="${user.birthDate}">2000-01-01</td></tr>
+    <tr><th>주소</th><td th:text="${user.address}">서울시 강남구</td></tr>
+  </table>
 
-        <div class="participants-list">
-            <div th:each="user : ${participants}" class="participant-item">
-                <span class="user-name" th:text="${user.username}">유저이름</span>
-                <span th:if="${user.username == chatRoom.masterName}" class="badge bg-master">👑</span>
-                <input type="hidden" class="participant-id" th:value="${user.userId}">
-            </div>
-        </div>
-        <hr>
+  <a href="/mypage/edit" class="btn btn-outline-primary">정보 수정</a>
+  <a href="/mypage/password" class="btn btn-outline-warning">비밀번호 변경</a>
 
-        <form th:action="@{/chat/leave/room/{roomId}(roomId=${roomId})}" method="post">
-            <button type="submit" class="btn w-100 btn-leave"
-                    th:classappend="${participants.size() <= 1 and
-                     #authentication.principal.username == chatRoom.masterName} ? 'btn-danger' : 'btn-secondary'">
-                <span th:if="${participants.size() <= 1 and
-                #authentication.principal.username == chatRoom.masterName}">채팅방 폐쇄</span>
-                <span th:unless="${participants.size() <= 1 and
-                #authentication.principal.username == chatRoom.masterName}">채팅방 나가기</span>
-            </button>
-        </form>
-
-        <a th:href="@{/chat}" class="btn w-100 btn-secondary mt-2">
-            <span th:unless="${participants.size() <= 1
-            and #authentication.principal.username == chatRoom.masterName}">채팅방 목록으로</span>
-            <span th:if="${participants.size() <= 1
-            and #authentication.principal.username == chatRoom.masterName}">목록으로</span>
-        </a>
-
-        <button th:if="${#authentication.principal.username == chatRoom.masterName}"
-                type="button" class="btn btn-primary w-100 mt-2 btn-invite" data-bs-toggle="modal" data-bs-target="#inviteModal">
-            초대하기
-        </button>
-    </div>
-
-    <div class="chat-main">
-        <h4 class="chat-room-title" th:text="${chatRoom.roomName}">스터디 채팅방</h4>
-
-        <div id="messages-container" class="messages-container">
-            <div th:each="chat : ${chatHistory}" class="message-row"
-                 th:classappend="${chat.senderId == #authentication.principal.id} ? 'my-message' : 'other-message'">
-                <div class="message-content-wrapper">
-                    <div class="message-info">
-                        <span class="sender" th:text="${chat.senderName}">발신자</span>
-                        <span class="time" th:text="${#temporals.format(chat.createTime, 'HH:mm')}">11:45</span>
-                    </div>
-                    <div class="message-bubble" th:text="${chat.message}">채팅 메시지 내용</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="input-area">
-            <input type="text" id="message-input" class="form-control" placeholder="메시지를 입력하세요...">
-            <button id="send-btn" class="btn btn-primary btn-send">전송</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form th:action="@{/chat/invite/user}" method="post">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="inviteModalLabel">사용자 초대하기</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="inviteeId" class="form-label">초대할 사용자 ID 입력</label>
-                        <input type="number" class="form-control" id="inviteeId" name="inviteeId"
-                               placeholder="초대할 사용자의 고유 ID를 입력하세요 (예: 102)" required>
-                        <div class="form-text text-muted">상대방의 정확한 고유 ID를 입력해야 한다. (닉네임 아님)</div>
-                    </div>
-                    <input type="hidden" name="roomId" th:value="${roomId}">
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-                    <button type="submit" class="btn btn-primary btn-save">초대</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<script th:inline="javascript">
-    // JavaScript에서 사용할 변수 설정 (중요하다, 멍청아!)
-    const roomId = [[${roomId}]];
-    const currentUserId = [[${#authentication.principal.id}]];
-    const currentUsername = [[${#authentication.principal.username}]];
-</script>
-<script src="/script/chat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <div th:if="${param.updated}">
+    <div class="alert alert-success mt-3">정보가 정상적으로 수정되었습니다.</div>
+  </div>
 </body>
 </html>

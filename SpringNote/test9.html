@@ -1,69 +1,25 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>채팅방 목록</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" th:href="@{/css/chat-list-style.css}">
+  <meta charset="UTF-8"/>
+  <title>마이페이지 - 내 정보 조회</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
 </head>
-<body>
-<div class="chat-list-container">
-  <div class="header-section">
-    <h2 class="list-title">채팅방 목록</h2>
-    <button type="button" class="btn btn-primary btn-create-room" data-bs-toggle="modal" data-bs-target="#createRoomModal">
-      새 채팅방 생성
-    </button>
+<body class="container mt-5">
+  <h2>내 정보 조회</h2>
+  <table class="table table-bordered mt-3">
+    <tr><th style="width:30%">이름</th><td th:text="${user.name}">홍길동</td></tr>
+    <tr><th>이메일</th><td th:text="${user.email}">example@example.com</td></tr>
+    <tr><th>학번</th><td th:text="${user.studentId}">20123456</td></tr>
+    <tr><th>생년월일</th><td th:text="${user.birthDate}">2000-01-01</td></tr>
+    <tr><th>주소</th><td th:text="${user.address}">서울시 강남구</td></tr>
+  </table>
+
+  <a href="/mypage/edit" class="btn btn-outline-primary">정보 수정</a>
+  <a href="/mypage/password" class="btn btn-outline-warning">비밀번호 변경</a>
+
+  <div th:if="${param.updated}">
+    <div class="alert alert-success mt-3">정보가 정상적으로 수정되었습니다.</div>
   </div>
-
-  <div class="room-list-wrapper">
-    <div th:if="${chatRooms.isEmpty()}" class="empty-list-message">
-      <span class="empty-icon">💬</span>
-      <p>참여 중인 채팅방이 없습니다. 방을 새로 만들어보세요.</p>
-    </div>
-
-    <div th:unless="${chatRooms.isEmpty()}" class="list-group">
-      <a th:each="room : ${chatRooms}"
-         th:href="@{/chat/{roomId}(roomId=${room.chatRoomId})}"
-         class="room-card-link list-group-item list-group-item-action">
-        <div class="d-flex w-100 justify-content-between align-items-center">
-          <div>
-            <h5 class="room-name" th:text="${room.roomName}">스터디 A 그룹</h5>
-            <small class="master-info">방장: <span th:text="${room.masterName}">마스터</span></small>
-          </div>
-          <div class="room-meta text-end">
-            <span class="badge bg-success participant-count" th:text="${room.participantsCount} + '명'">3명</span>
-            <small class="last-message-time"
-                   th:text="${room.lastChatTime != null ? #temporals.format(room.lastChatTime, 'yy.MM.dd HH:mm') : '채팅 없음'}">24.01.01 10:00</small>
-          </div>
-        </div>
-      </a>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="createRoomModal" tabindex="-1" aria-labelledby="createRoomModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form th:action="@{/chat/create/room}" method="post">
-        <div class="modal-header">
-          <h5 class="modal-title" id="createRoomModalLabel">새 채팅방 만들기</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="roomName" class="form-label">채팅방 이름</label>
-            <input type="text" class="form-control" id="roomName" name="roomName" required placeholder="예: [프로젝트] 백엔드 스터디">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-          <button type="submit" class="btn btn-primary btn-save">생성</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
