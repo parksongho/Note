@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Thymeleaf 속성 유지 -->
+    <title th:text="#{page.noncurricular.status.title}">비교과 프로그램 신청 현황</title>
+    
+    <!-- Tailwind CSS 로드 (Bootstrap 5 대신 사용) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 아이콘 로드 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    
+    <!-- =================================================================== -->
+    <!-- [LOGICAL SEPARATION START: CSS STYLES - Customizing Tailwind for Bootstrap 5 feel] -->
+    <!-- =================================================================== -->
+    <script>
+        // Tailwind Configuration
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-blue': '#3b82f6',
+                        'secondary-indigo': '#6366f1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Sidebar and Active Link Styling */
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+            z-index: 20;
+        }
+
+        .sidebar a.active {
+            background-color: #e0f2fe; /* blue-50 */
+            color: #1d4ed8; /* blue-700 */
+            font-weight: 600;
+            border-left: 4px solid #3b82f6; /* primary-blue */
+            padding-left: 1rem;
+        }
+        .sidebar a {
+            border-left: 4px solid transparent;
+        }
+
+        /* Card Header Styling (Mimicking Bootstrap's card-header) */
+        .program-card .card-header {
+            padding: 1.5rem; /* p-6 */
+            border-bottom: 1px solid #e5e7eb; /* border-b border-gray-200 */
+            border-top-left-radius: 0.75rem; /* rounded-t-xl */
+            border-top-right-radius: 0.75rem; /* rounded-t-xl */
+            background-color: #f9fafb; /* bg-gray-50 */
+        }
+        
+        /* Status Badge Styling (Mimicking Bootstrap's badges) */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+        .status-pending { background-color: #fef3c7; color: #b45309; } /* amber */
+        .status-approved { background-color: #d1fae5; color: #065f46; } /* green */
+        .status-waitlisted { background-color: #e0f2fe; color: #0369a1; } /* light blue */
+        .status-completed { background-color: #ede9fe; color: #5b21b6; } /* violet */
+        .status-rejected { background-color: #fee2e2; color: #991b1b; } /* red */
+        .status-canceled { background-color: #e5e7eb; color: #4b5563; } /* gray */
+
+        /* Table Styling */
+        .application-table th {
+            text-align: left;
+            background-color: #f9fafb;
+            color: #4b5563;
+        }
+        .application-table td {
+            font-size: 0.875rem; /* sm */
+        }
+        
+        /* Responsive Table Scroll on Mobile */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            .application-table thead {
+                display: none; /* Hide header on small screens */
+            }
+            .application-table, .application-table tbody, .application-table tr, .application-table td {
+                display: block;
+                width: 100%;
+            }
+            .application-table tr {
+                margin-bottom: 1rem;
+                border: 1px solid #e5e7eb;
+                border-radius: 0.5rem;
+                overflow: hidden;
+            }
+            .application-table td {
+                text-align: right;
+                padding: 0.75rem 1rem;
+                border-bottom: 1px solid #f3f4f6;
+                position: relative;
+                padding-left: 40%;
+            }
+            .application-table td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 1rem;
+                width: 35%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: 700;
+                text-align: left;
+                color: #1f2937;
+            }
+        }
+    </style>
+    <!-- =================================================================== -->
+    <!-- [LOGICAL SEPARATION END: CSS STYLES] -->
+    <!-- =================================================================== -->
+</head>
+
+<body class="bg-gray-50 font-sans">
+    
+    <!-- Custom Confirmation Modal (Used instead of alert/confirm) -->
+    <div id="cancelModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" aria-modal="true" role="dialog">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 mx-4">
+            <h3 class="text-lg font-bold text-gray-900 mb-4" id="modalTitle" th:text="#{modal.cancel.title}">신청 취소 확인</h3>
+            <p class="text-gray-600 mb-6" id="modalMessage" th:text="#{modal.cancel.message}">선택하신 프로그램을 정말로 취소하시겠습니까? 취소 후에는 복구가 불가능할 수 있습니다.</p>
+            <div class="flex justify-end space-x-3">
+                <button id="modalCancelBtn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition duration-150 font-medium" th:text="#{button.cancel}">취소</button>
+                <button id="modalConfirmBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-150 font-medium" th:text="#{button.confirm.cancel}">취소하기</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- =================================================================== -->
+    <!-- [LOGICAL SEPARATION START: HTML MARKUP - Including Thymeleaf Attributes] -->
+    <!-- =================================================================== -->
+    <div id="app" class="flex min-h-screen">
+        
+        <!-- 사이드바 네비게이션 -->
+        <aside class="sidebar w-64 bg-white border-r border-gray-200 shadow-lg flex-shrink-0 hidden md:block">
+            <div class="p-6 border-b">
+                <h3 class="text-xl font-extrabold text-gray-800" th:text="#{system.title}">역량진단 시스템</h3>
+            </div>
+            <nav class="p-4 space-y-2">
+                <h4 class="text-xs font-semibold uppercase text-gray-500 mb-2 px-3">메뉴</h4>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150">
+                    <i class="fas fa-chart-bar w-5 text-gray-500"></i>
+                    <span th:text="#{menu.competency.status}">나의 역량 현황</span>
+                </a>
+                <!-- 현재 페이지 (활성) -->
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 transition duration-150 active">
+                    <i class="fas fa-list-check w-5 text-primary-blue"></i>
+                    <span th:text="#{menu.noncurricular.status}">신청 프로그램 현황</span>
+                </a>
+                <!-- 산출물 메뉴 -->
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150">
+                    <i class="fas fa-file-alt w-5 text-gray-500"></i>
+                    <span th:text="#{menu.output.management}">역량진단 산출물</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150">
+                    <i class="fas fa-cog w-5 text-gray-500"></i>
+                    <span th:text="#{menu.settings}">설정</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="flex-1 p-4 md:p-8 main-content">
+            <div class="max-w-7xl mx-auto">
+                
+                <!-- 페이지 헤더 및 Breadcrumb -->
+                <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-2 sm:mb-0" th:text="#{page.noncurricular.status.heading}">비교과 프로그램 신청 현황</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="flex items-center space-x-2 text-sm text-gray-500">
+                            <li><a href="/" class="hover:text-primary-blue transition"><i class="fas fa-home"></i> <span th:text="#{breadcrumb.home}">홈</span></a></li>
+                            <li><i class="fas fa-chevron-right text-xs"></i></li>
+                            <li th:text="#{breadcrumb.noncurricular}">비교과</li>
+                            <li><i class="fas fa-chevron-right text-xs"></i></li>
+                            <li class="font-medium text-gray-700" aria-current="page" th:text="#{breadcrumb.status}">신청 현황</li>
+                        </ol>
+                    </nav>
+                </header>
+
+                <!-- 프로그램 리스트 카드 (Bootstrap Card Structure) -->
+                <div class="program-card bg-white rounded-xl shadow-lg border border-gray-100">
+                    <div class="card-header">
+                        <h5 class="text-xl font-semibold text-gray-800 flex items-center">
+                            <i class="fas fa-calendar-check text-secondary-indigo mr-3"></i> <span th:text="#{list.title}">내가 신청한 프로그램 목록</span>
+                        </h5>
+                    </div>
+                    <!-- Table Responsive Container (Bootstrap style) -->
+                    <div class="overflow-x-auto rounded-b-xl">
+                        <table class="application-table w-full text-sm text-gray-600 divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="py-3 px-6 text-xs font-semibold uppercase tracking-wider w-1/4" th:text="#{table.header.program}">프로그램명</th>
+                                    <th scope="col" class="py-3 px-6 text-xs font-semibold uppercase tracking-wider w-1/5" th:text="#{table.header.period}">운영 기간</th>
+                                    <th scope="col" class="py-3 px-6 text-xs font-semibold uppercase tracking-wider" th:text="#{table.header.applied_date}">신청일</th>
+                                    <th scope="col" class="py-3 px-6 text-xs font-semibold uppercase tracking-wider text-center w-1/6" th:text="#{table.header.status}">신청 상태</th>
+                                    <th scope="col" class="py-3 px-6 text-xs font-semibold uppercase tracking-wider text-center w-1/6" th:text="#{table.header.outcome}">산출물</th>
+                                    <th scope="col" class="py-3 px-6 text-xs font-semibold uppercase tracking-wider text-center" th:text="#{table.header.management}">관리</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationTableBody" class="bg-white divide-y divide-gray-100">
+                                <!-- 클라이언트 측 JS로 데이터가 채워지는 영역 -->
+                                <tr>
+                                    <td colspan="6" class="text-center py-8 text-gray-500">
+                                        <i class="fas fa-spinner fa-spin mr-2"></i> <span th:text="#{loading.data}">데이터 로딩 중...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="noDataMessage" class="hidden text-center py-12 text-gray-500">
+                         <i class="fas fa-info-circle mr-2"></i> <span th:text="#{list.empty}">신청한 프로그램이 없습니다.</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- =================================================================== -->
+    <!-- [LOGICAL SEPARATION END: HTML MARKUP] -->
+    <!-- =================================================================== -->
+
+    <!-- =================================================================== -->
+    <!-- [LOGICAL SEPARATION START: JAVASCRIPT LOGIC] -->
+    <!-- =================================================================== -->
+    <script type="module">
+        // --- Firebase/Firestore Global Variables ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Mock Data Structure (Thymeleaf 서버 데이터를 시뮬레이션합니다)
+        // 실제 환경에서는 서버에서 이 데이터를 Thymeleaf로 직접 렌더링하거나, 
+        // 인증 후 Firestore에서 데이터를 비동기적으로 로드해야 합니다.
+        const mockApplications = [
+            { id: 101, title: '2024학년도 창의적 사고 향상 프로그램', period: '2024.09.01 ~ 2024.10.30', appliedDate: '2024.08.15', status: 'APPROVED', outcomeSubmitted: false },
+            { id: 102, title: '글로벌 리더십 교육 과정(온라인)', period: '2024.11.01 ~ 2024.12.31', appliedDate: '2024.09.20', status: 'PENDING', outcomeSubmitted: false },
+            { id: 103, title: '취업 멘토링 특강: 면접 스킬', period: '2024.07.10 (단일)', appliedDate: '2024.06.25', status: 'COMPLETED', outcomeSubmitted: true },
+            { id: 104, title: 'Python 데이터 분석 입문', period: '2024.10.05 ~ 2024.10.26', appliedDate: '2024.09.10', status: 'REJECTED', outcomeSubmitted: false },
+            { id: 105, title: '학생 봉사활동 프로그램', period: '2024.12.01 ~ 2024.12.15', appliedDate: '2024.10.30', status: 'WAITLISTED', outcomeSubmitted: false },
+            { id: 106, title: '취소된 프로그램 예시', period: '2024.05.01 ~ 2024.05.31', appliedDate: '2024.04.01', status: 'CANCELED', outcomeSubmitted: false },
+        ];
+
+        // 상태값 정의 및 Tailwind 클래스 매핑
+        const statusConfig = {
+            'PENDING': { text: '대기 중', class: 'status-pending', canCancel: true },
+            'APPROVED': { text: '승인', class: 'status-approved', canCancel: true },
+            'WAITLISTED': { text: '대기자 명단', class: 'status-waitlisted', canCancel: true },
+            'COMPLETED': { text: '이수 완료', class: 'status-completed', canCancel: false },
+            'REJECTED': { text: '거절', class: 'status-rejected', canCancel: false },
+            'CANCELED': { text: '취소됨', class: 'status-canceled', canCancel: false }
+        };
+
+        // DOM 요소
+        const applicationTableBody = document.getElementById('applicationTableBody');
+        const cancelModal = document.getElementById('cancelModal');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const noDataMessage = document.getElementById('noDataMessage');
+
+        let pendingCancelId = null;
+
+        /**
+         * 제공된 데이터를 기반으로 신청 목록 테이블 행을 렌더링합니다.
+         * 이 함수는 Thymeleaf가 서버 측에서 데이터를 렌더링하지 못하는 환경을 시뮬레이션합니다.
+         * @param {Array<Object>} applications - 신청 객체 목록입니다.
+         */
+        function renderApplications(applications) {
+            applicationTableBody.innerHTML = ''; // 기존 콘텐츠 지우기
+
+            if (applications.length === 0) {
+                noDataMessage.classList.remove('hidden');
+                return;
+            }
+            noDataMessage.classList.add('hidden');
+
+            // 실제 Thymeleaf 환경에서는 이 데이터를 사용해 <tr>...</tr> 전체가 서버에서 렌더링됩니다.
+            // 여기서는 클라이언트 측에서 렌더링합니다.
+            applications.forEach(app => {
+                const config = statusConfig[app.status] || { text: '알 수 없음', class: 'status-canceled', canCancel: false };
+
+                // 1. 상태 배지 (Status Badge)
+                const statusHtml = `
+                    <span class="status-badge ${config.class}">${config.text}</span>
+                `;
+
+                // 2. 산출물 버튼 (Outcome Button)
+                let outcomeHtml = '';
+                if (app.status === 'COMPLETED') {
+                    outcomeHtml = app.outcomeSubmitted
+                        ? `<button class="px-3 py-1 text-xs rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition"><i class="fas fa-eye mr-1"></i> 보기</button>`
+                        : `<button class="px-3 py-1 text-xs rounded-lg text-white bg-secondary-indigo hover:bg-violet-600 transition"><i class="fas fa-upload mr-1"></i> 제출</button>`;
+                } else {
+                    outcomeHtml = `<span class="text-xs text-gray-400">N/A</span>`;
+                }
+
+                // 3. 관리 (취소) 버튼 (Management/Cancel Button)
+                let cancelBtnHtml = '';
+                if (config.canCancel) {
+                    // Thymeleaf 환경에서 th:onclick="|cancelApplication(*{id})|" 와 유사한 기능
+                    cancelBtnHtml = `
+                        <button onclick="window.requestCancel(${app.id})"
+                                class="px-3 py-1 text-xs rounded-lg text-white bg-red-500 hover:bg-red-600 transition duration-150 shadow-md transform hover:scale-[1.03]">
+                            신청 취소
+                        </button>
+                    `;
+                } else {
+                    cancelBtnHtml = `
+                        <button disabled
+                                class="px-3 py-1 text-xs rounded-lg text-gray-400 bg-gray-200 cursor-not-allowed">
+                            취소 불가
+                        </button>
+                    `;
+                }
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition duration-150';
+                // 모바일 반응형을 위한 data-label 속성 추가
+                row.innerHTML = `
+                    <td data-label="프로그램명" class="px-6 py-4 font-semibold text-gray-900">${app.title}</td>
+                    <td data-label="운영 기간" class="px-6 py-4 whitespace-nowrap text-gray-700">${app.period}</td>
+                    <td data-label="신청일" class="px-6 py-4 whitespace-nowrap text-gray-700">${app.appliedDate}</td>
+                    <td data-label="신청 상태" class="px-6 py-4 text-center whitespace-nowrap">${statusHtml}</td>
+                    <td data-label="산출물" class="px-6 py-4 text-center whitespace-nowrap">${outcomeHtml}</td>
+                    <td data-label="관리" class="px-6 py-4 text-center whitespace-nowrap">${cancelBtnHtml}</td>
+                `;
+                applicationTableBody.appendChild(row);
+            });
+        }
+
+        /**
+         * 취소 확인을 위한 커스텀 모달을 표시합니다.
+         * @param {number} id - 취소할 신청의 ID입니다.
+         */
+        window.requestCancel = function(id) {
+            pendingCancelId = id;
+            cancelModal.classList.remove('hidden');
+        };
+
+        /**
+         * 실제 취소 로직(모의)을 처리하고 테이블을 업데이트합니다.
+         */
+        function handleConfirmCancel() {
+            if (pendingCancelId !== null) {
+                const index = mockApplications.findIndex(app => app.id === pendingCancelId);
+                if (index !== -1) {
+                    const currentStatus = mockApplications[index].status;
+                    const config = statusConfig[currentStatus];
+                    
+                    if (config && config.canCancel) {
+                        // 실제 환경에서는 여기에 서버 API 호출 (예: Axios 또는 Fetch POST 요청)이 들어갑니다.
+                        console.log(`Application ID ${pendingCancelId} successfully CANCELLED (MOCK).`);
+                        mockApplications[index].status = 'CANCELED';
+                        renderApplications(mockApplications); // 테이블 리렌더링
+                    } else {
+                        console.error(`Application ID ${pendingCancelId} cannot be cancelled.`);
+                    }
+                }
+            }
+            cancelModal.classList.add('hidden');
+            pendingCancelId = null;
+        }
+
+        // --- 모달 이벤트 리스너 ---
+        modalConfirmBtn.addEventListener('click', handleConfirmCancel);
+        modalCancelBtn.addEventListener('click', () => {
+            cancelModal.classList.add('hidden');
+            pendingCancelId = null;
+        });
+
+        // 모달 외부 클릭 시 닫기
+        cancelModal.addEventListener('click', (e) => {
+            if (e.target === cancelModal) {
+                cancelModal.classList.add('hidden');
+                pendingCancelId = null;
+            }
+        });
+
+
+        // --- Firebase Initialization (Firestore 설정) ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db, auth, userId;
+
+        async function initFirebase() {
+            try {
+                if (Object.keys(firebaseConfig).length === 0) {
+                    console.log("Firebase config not available. Running in mock data mode.");
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                setLogLevel('debug');
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        console.log("Firebase authenticated. User ID:", userId);
+                    } else {
+                        console.log("Signed out or anonymous user.");
+                        userId = crypto.randomUUID(); 
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+            }
+        }
+
+        // --- 애플리케이션 시작 ---
+        window.onload = function() {
+            initFirebase();
+            // 모의 데이터로 초기 렌더링
+            renderApplications(mockApplications);
+        };
+    </script>
+    <!-- =================================================================== -->
+    <!-- [LOGICAL SEPARATION END: JAVASCRIPT LOGIC] -->
+    <!-- =================================================================== -->
+</body>
+</html>

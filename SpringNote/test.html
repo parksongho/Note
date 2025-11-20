@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(
+                    title='전체 역량진단 목록',
+                    content=~{::main},
+                    css=~{::#page-css},
+                    scripts=~{::#page-scripts}
+                  )}">
+
+<!-- ✅ 페이지 전용 CSS -->
+<th:block th:fragment="css" id="page-css">
+    <link th:href="@{/css/competency/assessment-list.css}" rel="stylesheet">
+</th:block>
+
+<main th:fragment="content" class="container-lg my-5">
+    <div class="assessment-list-container">
+        <!-- 페이지 헤더 -->
+        <div class="page-header d-flex justify-content-between align-items-center mb-4">
+            <h2 class="page-title">전체 역량진단 목록</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i></a></li>
+                    <li class="breadcrumb-item">역량진단</li>
+                    <li class="breadcrumb-item active" aria-current="page">전체 목록</li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- 진단 목록 카드 -->
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0"><i class="fas fa-list me-2"></i>참여한 역량진단 이력</h5>
+                <span class="text-muted small">총 <span th:text="${#lists.size(assessmentList)}">0</span>건</span>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 assessment-list-table">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col">번호</th>
+                            <th scope="col">진단명</th>
+                            <th scope="col">진단일</th>
+                            <th scope="col">평가 상태</th>
+                            <th scope="col">평균 점수</th>
+                            <th scope="col" class="text-center">결과 보기</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(assessmentList)}">
+                            <td colspan="6" class="text-center py-4 text-muted">참여한 진단 이력이 없습니다.</td>
+                        </tr>
+
+                        <tr th:each="assessment, stat : ${assessmentList}">
+                            <td th:text="${stat.count}">1</td>
+                            <td th:text="${assessment.title}">2025년 1학기 역량진단</td>
+                            <td th:text="${#temporals.format(assessment.date, 'yyyy-MM-dd')}">2025-06-15</td>
+                            <td>
+                                <span th:text="${assessment.status}" 
+                                      th:classappend="${assessment.status == '완료' ? 'badge bg-success' : 'badge bg-secondary'}">
+                                    완료
+                                </span>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(assessment.avgScore, 1, 1)}">4.2</td>
+                            <td class="text-center">
+                                <a th:href="@{/assessment/result/{id}(id=${assessment.id})}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    보기
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ✅ 페이지 스크립트 -->
+<th:block th:fragment="scripts" id="page-scripts">
+    <script th:src="@{/js/competency/assessment-list.js}"></script>
+</th:block>
+
+</html>
